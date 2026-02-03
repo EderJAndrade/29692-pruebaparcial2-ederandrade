@@ -1,0 +1,37 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: pruebaparcial2ederandrade-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: pruebaparcial2ederandrade_db
+      MYSQL_USER: pruebaparcial2ederandrade
+      MYSQL_PASSWORD: pruebaparcial2ederandrade
+    ports:
+      - "3306:3306"
+    volumes:
+      - pruebaparcial2ederandrade_mysql_data:/var/lib/mysql
+      - ./docker/mysql-init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  api:
+    build: .
+    container_name: pruebaparcial2ederandrade-api
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: pruebaparcial2ederandrade
+      DB_PASS: pruebaparcial2ederandrade
+      DB_NAME: pruebaparcial2ederandrade_db
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mysql
+    restart: unless-stopped
+
+volumes:
+  pruebaparcial2ederandrade_mysql_data:
